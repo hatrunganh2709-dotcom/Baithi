@@ -1,0 +1,35 @@
+name: Deploy ASP.NET
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HOST: ${{ secrets.FTP_SERVER }}
+      AUTH: ${{ secrets.FTP_USERNAME }}:${{ secrets.FTP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet publish Baithi.csproj -c Release -o publish
+
+      - name: Stop app
+        run: |
+          echo "Updating..." > app_offline.htm
+          curl -T app_offline.htm --user "$AUTH" "ftp://$HOST/wwwroot/app_offline.htm"
+          sleep 10
+
+      - uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./publish/
+          server-dir: /wwwroot/
+
+      - name: Start app
+        if: always()
+        run: curl --user "$AUTH" "ftp://$HOST/" -Q "DELE wwwroot/app_offline.htm"
