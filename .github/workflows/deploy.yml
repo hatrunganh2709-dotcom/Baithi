@@ -19,7 +19,7 @@ jobs:
       - name: Stop app
         run: |
           echo "Updating..." > app_offline.htm
-          curl -T app_offline.htm --user "$AUTH" "ftp://$HOST/wwwroot/app_offline.htm"
+          curl -T app_offline.htm --user "$AUTH" "ftp://$HOST/site1/app_offline.htm"
           sleep 10
 
       - uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -28,8 +28,8 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./publish/
-          server-dir: /wwwroot/
+          server-dir: /site1/
 
       - name: Start app
         if: always()
-        run: curl --user "$AUTH" "ftp://$HOST/" -Q "DELE wwwroot/app_offline.htm"
+        run: curl --user "$AUTH" "ftp://$HOST/" -Q "DELE site1/app_offline.htm"
